@@ -11,3 +11,11 @@ export const CONTACT_EMAIL = ''
 //   export { default as LOGO_SRC } from './assets/logo.svg'
 // Until then the header shows the company name as text.
 export const LOGO_SRC = ''
+
+// The live address, without a trailing slash, e.g. 'https://example.com'
+// Needed for sitemap.xml, canonical links and share images. They are left out until it is set.
+export const SITE_URL = ''
+
+// Set to true once a native speaker has checked the Tamil copy in content.js.
+// Until then search engines are asked not to list the Tamil pages.
+export const TAMIL_REVIEWED = false

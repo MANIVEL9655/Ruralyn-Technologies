@@ -1,38 +1,34 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import { content, languages } from './content.js'
+import { localPath, parsePath } from './routes.js'
 
 const LanguageContext = createContext(null)
-const STORAGE_KEY = 'ruralyn-language'
 
-function savedLanguage() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    return saved in content ? saved : 'en'
-  } catch {
-    return 'en' // storage is blocked in some private browsing modes
-  }
-}
-
+// The address decides the language, so each language has pages that can be shared and found.
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(savedLanguage)
+  const { lang, page } = parsePath(useLocation().pathname)
 
   useEffect(() => {
     document.documentElement.lang = lang
-    try {
-      localStorage.setItem(STORAGE_KEY, lang)
-    } catch {
-      // the choice simply lasts for this visit
-    }
   }, [lang])
 
   const { switchTo, switchLabel } = languages[lang]
   const value = {
+    lang,
+    page,
     t: content[lang],
     switchTo,
     switchLabel,
-    switchLanguage: () => setLang(switchTo),
+    switchPath: localPath(page === 404 ? '/' : page, switchTo),
   }
   return <LanguageContext value={value}>{children}</LanguageContext>
 }
 
 export const useLanguage = () => useContext(LanguageContext)
+
+// A link that stays in the current language.
+export function LocalLink({ to, ...props }) {
+  const { lang, page } = useLanguage()
+  return <Link to={localPath(to, lang)} aria-current={to === page ? 'page' : undefined} {...props} />
+}

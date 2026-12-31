@@ -87,8 +87,10 @@
   --text-lead--line-height: 1.4;
   --text-title: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
   --text-title--line-height: 1.1;
-  --text-statement: clamp(2.5rem, 8vw, 6.5rem);
-  --text-statement--line-height: 0.98;
+  --text-headline: clamp(2.5rem, 8vw, 6.5rem);
+  --text-headline--line-height: 0.98;
+  --text-statement: clamp(2.5rem, 11.4vw, 10.25rem);
+  --text-statement--line-height: 0.94;
   --text-hero: clamp(2.75rem, 9vw, 7.5rem);
   --text-hero--line-height: 0.94;
 }
@@ -101,8 +103,10 @@
   --text-lead: clamp(1.0625rem, 0.9rem + 0.65vw, 1.375rem);
   --text-lead--line-height: 1.7;
   --text-title--line-height: 1.35;
-  --text-statement: clamp(1.875rem, 5.6vw, 4.5rem);
-  --text-statement--line-height: 1.3;
+  --text-headline: clamp(1.875rem, 5.6vw, 4.5rem);
+  --text-headline--line-height: 1.3;
+  --text-statement: clamp(1.75rem, 8vw, 7.25rem);
+  --text-statement--line-height: 1.25;
   --text-hero: clamp(2rem, 5.6vw, 4.75rem);
   --text-hero--line-height: 1.24;
 }
@@ -115,19 +119,42 @@
     outline: 3px solid var(--color-forest);
     outline-offset: 3px;
   }
+  .on-dark :focus-visible {
+    outline-color: var(--color-leaf);
+  }
 }
 
-/* ---------- Kolam opening animation ----------
-   The finished kolam is the default state. Motion is added only when the visitor
-   allows it, so the drawing is complete even if animation never runs. */
+/* ---------- Kolam motion ----------
+   The finished kolam is always the default state. Motion is added only when the visitor
+   allows it and the browser supports it, so nothing is ever missing without it. */
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Hero: plays once on arrival */
   .kolam-draw circle {
     animation: kolam-gather 0.9s cubic-bezier(0.3, 0, 0.15, 1) var(--delay) backwards;
   }
-  .kolam-draw path {
+  .kolam-draw .kolam-line {
     stroke-dasharray: 1.01;
     animation: kolam-line 1.5s cubic-bezier(0.5, 0, 0.3, 1) 0.6s backwards;
+  }
+
+  /* Learn, Connect, Grow: driven by scrolling. The line is complete when "Connect" is
+     centred, and the flowers open on the way to "Grow". */
+  @supports (animation-timeline: view()) {
+    .kolam-story {
+      view-timeline: --story block;
+    }
+    .kolam-story .kolam-line {
+      stroke-dasharray: 1.01;
+      animation: kolam-line linear both;
+      animation-timeline: --story;
+      animation-range: contain 6% contain 50%;
+    }
+    .kolam-story .kolam-flower {
+      animation: kolam-bloom ease-out both;
+      animation-timeline: --story;
+      animation-range: contain calc(56% + var(--order) * 1%) contain calc(70% + var(--order) * 1%);
+    }
   }
 }
 @keyframes kolam-gather {
@@ -142,6 +169,12 @@
   }
   1% {
     opacity: 1;
+  }
+}
+@keyframes kolam-bloom {
+  from {
+    transform: scale(0);
+    opacity: 0;
   }
 }
 
