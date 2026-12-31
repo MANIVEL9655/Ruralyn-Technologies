@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+
+/* ---------- Fonts: self-hosted, built by scripts/subset-fonts.sh ---------- */
+
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('./assets/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Anek Latin Display';
+  src: url('./assets/fonts/anek-latin-display.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+/* Tamil files download only when Tamil text is on the page. */
+@font-face {
+  font-family: 'Anek Tamil';
+  src: url('./assets/fonts/anek-tamil.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Anek Tamil Display';
+  src: url('./assets/fonts/anek-tamil-display.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Anek Tamil Toggle';
+  src: url('./assets/fonts/anek-tamil-toggle.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./assets/fonts/jetbrains-mono.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+/* System fonts resized to match Anek, so text does not jump when the fonts arrive. */
+@font-face {
+  font-family: 'Anek Fallback';
+  src: local('Roboto'), local('Arial'), local('Liberation Sans');
+  size-adjust: 96.8%;
+  ascent-override: 93%;
+  descent-override: 20.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Anek Display Fallback';
+  src: local('Roboto Bold'), local('Arial Bold'), local('Liberation Sans Bold');
+  font-weight: 700;
+  size-adjust: 71.2%;
+  ascent-override: 126.4%;
+  descent-override: 28.1%;
+  line-gap-override: 0%;
+}
+
+/* ---------- Design tokens ---------- */
+
+@theme {
+  /* Only the brand palette exists: Tailwind's default colours are switched off. */
+  --color-*: initial;
+  --color-rice: #faf7f0;
+  --color-forest: #08402c;
+  --color-green: #0e7a54;
+  --color-terracotta: #b5482a;
+  --color-ink: #10231a;
+  --color-leaf: #96e278;
+
+  --font-*: initial;
+  --font-sans: 'Anek Latin', 'Anek Tamil', 'Anek Fallback', sans-serif;
+  --font-display: 'Anek Latin Display', 'Anek Tamil Display', 'Anek Display Fallback', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Anek Tamil', monospace;
+  --font-toggle: 'Anek Tamil Toggle', 'Anek Tamil', sans-serif;
+
+  --text-*: initial;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.1875rem, 0.95rem + 0.9vw, 1.625rem);
+  --text-lead--line-height: 1.4;
+  --text-title: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  --text-title--line-height: 1.1;
+  --text-headline: clamp(2.5rem, 8vw, 6.5rem);
+  --text-headline--line-height: 0.98;
+  --text-statement: clamp(2.5rem, 11.4vw, 10.25rem);
+  --text-statement--line-height: 0.94;
+  --text-hero: clamp(2.75rem, 9vw, 7.5rem);
+  --text-hero--line-height: 0.94;
+}
+
+/* Tamil words are longer and its letters are taller, so the same scale is retuned. */
+:root:lang(ta) {
+  --font-mono: var(--font-sans); /* JetBrains Mono has no Tamil letters */
+  --text-label--line-height: 1.7;
+  --text-body--line-height: 1.8;
+  --text-lead: clamp(1.0625rem, 0.9rem + 0.65vw, 1.375rem);
+  --text-lead--line-height: 1.7;
+  --text-title--line-height: 1.35;
+  --text-headline: clamp(1.875rem, 5.6vw, 4.5rem);
+  --text-headline--line-height: 1.3;
+  --text-statement: clamp(1.75rem, 8vw, 7.25rem);
+  --text-statement--line-height: 1.25;
+  --text-hero: clamp(2rem, 5.6vw, 4.75rem);
+  --text-hero--line-height: 1.24;
+}
+
+@layer base {
+  body {
+    @apply bg-rice font-sans text-body text-ink;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-leaf);
+  }
+}
+
+/* ---------- Kolam motion ----------
+   The finished kolam is always the default state. Motion is added only when the visitor
+   allows it and the browser supports it, so nothing is ever missing without it. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: plays once on arrival */
+  .kolam-draw circle {
+    animation: kolam-gather 0.9s cubic-bezier(0.3, 0, 0.15, 1) var(--delay) backwards;
+  }
+  .kolam-draw .kolam-line {
+    stroke-dasharray: 1.01;
+    animation: kolam-line 1.5s cubic-bezier(0.5, 0, 0.3, 1) 0.6s backwards;
+  }
+
+  /* Learn, Connect, Grow: driven by scrolling. The line is complete when "Connect" is
+     centred, and the flowers open on the way to "Grow". */
+  @supports (animation-timeline: view()) {
+    .kolam-story {
+      view-timeline: --story block;
+    }
+    .kolam-story .kolam-line {
+      stroke-dasharray: 1.01;
+      animation: kolam-line linear both;
+      animation-timeline: --story;
+      animation-range: contain 6% contain 50%;
+    }
+    .kolam-story .kolam-flower {
+      animation: kolam-bloom ease-out both;
+      animation-timeline: --story;
+      animation-range: contain calc(56% + var(--order) * 1%) contain calc(70% + var(--order) * 1%);
+    }
+  }
+}
+@keyframes kolam-gather {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes kolam-line {
+  from {
+    stroke-dashoffset: 1.01;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@keyframes kolam-bloom {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
